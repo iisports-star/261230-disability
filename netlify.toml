@@ -1,0 +1,13 @@
+# Netlify가 자동으로 읽는 배포 설정입니다.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22.24.0"
+
+# 어느 주소에서 새로고침해도 404 대신 사이트가 열리게 합니다.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
