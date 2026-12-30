@@ -1,0 +1,10 @@
+node_modules
+dist
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# 비밀 설정값 파일은 GitHub에 올리지 않습니다
+.env
+.env.*
+!.env.example
