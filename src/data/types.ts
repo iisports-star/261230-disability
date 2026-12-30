@@ -1,4 +1,4 @@
-/** 사이트에서 다루는 자료의 모양. 저장 위치(localStorage, Firestore)와 무관합니다. */
+/** 사이트에서 다루는 자료의 모양. 저장 위치와 무관합니다. */
 
 export type Role = 'professor' | 'student'
 

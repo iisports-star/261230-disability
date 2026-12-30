@@ -2,7 +2,7 @@
 
 실버스포츠학과 교수가 수업자료를 준비하고 학생과 나누는 한국어 웹사이트입니다.
 
-**지금 상태: 데모 모드, 2단계(배포) 진행 중.** 입력한 자료는 지금 쓰는 브라우저 안에만 저장됩니다.
+**지금 상태: 3단계(Firebase 연동) 진행 중.** 구글로 로그인하고, 자료는 Firestore에 저장됩니다. 사이트 주소: https://silver-sports-class.netlify.app
 
 ## 내 컴퓨터에서 여는 방법 (Windows)
 
@@ -31,12 +31,36 @@ npm start
 
 Mac에서는 "터미널" 앱을 열고 `cd ` (뒤에 한 칸 띄기)를 적은 다음, 폴더를 터미널 창으로 끌어다 놓고 Enter를 누릅니다. 그 뒤는 같습니다.
 
-## 데모 모드에서 알아 둘 점
+내 컴퓨터에서 로그인까지 쓰려면 아래 "Firebase 연결 방법" 7번의 `.env` 파일이 필요합니다. 내 컴퓨터에서 고친 자료도 **실제 사이트의 자료와 같은 자료**이니 주의해 주세요.
 
-- **실제 자료를 입력하지 마세요.** "교수로 보기 / 학생으로 보기"는 화면을 확인하는 연습용 버튼이며 진짜 보안이 아닙니다. 진짜 보안은 3단계의 구글 로그인과 Firestore 보안 규칙이 맡습니다.
-- 다른 브라우저나 다른 컴퓨터에서는 내가 고친 내용이 보이지 않습니다.
+## 누가 무엇을 볼 수 있나요
+
+| | 과목 | 공개 수업자료 | 비공개 수업자료 | 연구노트 |
+| --- | --- | --- | --- | --- |
+| 로그인하지 않은 사람 | 못 봄 | 못 봄 | 못 봄 | 못 봄 |
+| 학생(교수 외 모든 구글 계정) | 보기 | 보기 | 못 봄 | 못 봄 |
+| 교수 | 모두 | 모두 | 모두 | 모두 |
+
+- 이 제한은 화면이 아니라 Firestore 보안 규칙(`firestore.rules`)이 서버에서 지킵니다.
+- 교수 이메일은 이 저장소와 사이트 파일에 적지 않습니다. Firebase 콘솔에 게시하는 규칙에만 적습니다.
 - 과목을 삭제하면 그 과목의 수업자료도 함께 삭제됩니다. 연구노트는 남고 수업 연결만 풀립니다.
-- 처음 샘플로 되돌리려면 브라우저 설정에서 `localhost`의 사이트 데이터를 삭제하고 새로고침합니다.
+
+## Firebase 연결 방법 (처음 한 번만)
+
+버튼 이름은 Firebase가 화면을 바꾸면 조금 다를 수 있습니다. 카드 등록이나 Blaze 요금제는 필요하지 않습니다.
+
+1. **프로젝트 만들기**: https://console.firebase.google.com 에 교수용 구글 계정으로 로그인 → 프로젝트 만들기 → 이름 입력 → Google 애널리틱스는 끄기 → 만들기
+2. **웹 앱 등록**: 프로젝트 첫 화면의 웹 아이콘 `</>` → 앱 별명 입력 → Firebase 호스팅은 체크하지 않기 → 앱 등록 → 화면의 `firebaseConfig` 값 보관
+3. **구글 로그인 켜기**: Authentication → 시작하기 → 로그인 방법(Sign-in method) → Google → 사용 설정 → 지원 이메일 선택 → 저장
+4. **승인된 도메인**: Authentication → 설정(Settings) → 승인된 도메인 → `silver-sports-class.netlify.app` 추가. 내 컴퓨터에서도 쓰려면 `localhost`도 추가
+5. **Firestore 만들기**: Firestore → 데이터베이스 만들기 → Standard 버전 → ID는 `(default)` 그대로 → 위치 `asia-northeast3 (Seoul)` → **프로덕션 모드** → 만들기. 위치는 나중에 바꿀 수 없습니다.
+6. **규칙과 색인**
+   - 규칙(Rules) 탭의 내용을 모두 지우고 `firestore.rules` 내용을 붙여 넣은 뒤, `PROFESSOR_EMAIL_HERE`를 교수용 이메일로 바꾸고 게시(Publish)
+   - 색인(Indexes) 탭 → 복합 색인 만들기 → 컬렉션 ID `lessons`, 필드 `published` 오름차순, `updatedAt` 내림차순, 범위 컬렉션 → 만들기
+7. **설정값 넣기**: `.env.example`에 있는 네 항목을 채웁니다.
+   - 내 컴퓨터: `.env.example`을 복사해 `.env`로 이름을 바꾸고 값을 붙여 넣습니다.
+   - Netlify: 관리(Manage) → 환경변수(Environment variables)에 같은 네 항목을 넣습니다. 추가로 `SECRETS_SCAN_SMART_DETECTION_ENABLED`를 `false`로 넣습니다. 공개되어도 되는 Firebase 웹 키를 Netlify가 비밀 키로 오해해 배포를 멈추는 일을 막습니다.
+   - 값을 넣은 뒤 새로 배포해야 적용됩니다.
 
 ## 배포 방법 (GitHub + Netlify)
 
@@ -53,9 +77,9 @@ GitHub의 `main` 브랜치(실제 사이트용 보관함)가 바뀔 때마다 Ne
    - Branch to deploy: `main`
    - Build command: `npm run build`
    - Publish directory: `dist`
-   - 환경변수(Environment variables)는 비워 둡니다. 3단계에서 넣습니다.
+   - 환경변수는 위 "Firebase 연결 방법" 7번을 봅니다.
 6. **Deploy** 버튼을 누르고 끝날 때까지 기다립니다.
-7. 화면에 나온 `https://○○○.netlify.app` 주소가 사이트 주소입니다. 3단계에서 필요하니 적어 두세요.
+7. 화면에 나온 `https://○○○.netlify.app` 주소가 사이트 주소입니다.
 
 버튼 이름은 Netlify가 화면을 바꾸면 조금 다를 수 있습니다.
 
@@ -69,17 +93,18 @@ GitHub의 `main` 브랜치(실제 사이트용 보관함)가 바뀔 때마다 Ne
 ## 다음 단계
 
 1. ~~1단계: 샘플 자료로 작동하는 사이트~~ (완료)
-2. 2단계: GitHub에 올리고 Netlify로 배포 (설정 준비 완료, 업로드와 연결 진행 중)
-3. 3단계: Firebase 구글 로그인과 Firestore 연결, 보안 규칙 게시
+2. ~~2단계: GitHub에 올리고 Netlify로 배포~~ (완료)
+3. 3단계: Firebase 구글 로그인과 Firestore 연결 (코드 완료, 콘솔 설정과 실제 확인 진행 중)
 
 ## 개발 참고
 
 | 위치 | 하는 일 |
 | --- | --- |
 | `src/data/repository.ts` | 화면이 자료를 읽고 쓸 때 쓰는 약속(인터페이스) |
-| `src/data/localRepository.ts` | 데모용 localStorage 저장소. 3단계에서 Firestore 버전으로 교체 |
-| `src/data/index.ts` | 어떤 저장소를 쓸지 고르는 곳 |
-| `src/app/session.tsx` | 교수/학생 구분. 3단계에서 구글 로그인으로 교체 |
+| `src/data/firestoreRepository.ts` | Firestore에서 읽고 쓰는 실제 코드 |
+| `src/data/firebase.ts` | Firebase 연결 |
+| `src/app/session.tsx` | 구글 로그인과 교수/학생 구분 |
+| `firestore.rules` | 보안 규칙 (이메일 자리는 비워 둠) |
 | `src/data/validation.ts`, `src/lib/url.ts` | 입력 확인, https 링크 검사 |
 | `src/pages`, `src/components` | 화면 |
 

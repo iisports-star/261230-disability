@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// Firebase 콘솔에 게시할 때 PROFESSOR_EMAIL_HERE 를 교수용 구글 이메일(소문자)로 바꿉니다.
+// 이 저장소는 공개되어 있으므로, 실제 이메일을 적은 채로 GitHub에 올리지 마세요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isProfessor() {
+      return isSignedIn()
+        && request.auth.token.email == 'PROFESSOR_EMAIL_HERE'
+        && request.auth.token.email_verified == true;
+    }
+
+    // 과목: 로그인한 사람은 읽기, 교수만 쓰기
+    match /courses/{courseId} {
+      allow read: if isSignedIn();
+      allow write: if isProfessor();
+    }
+
+    // 수업자료: 학생은 공개된 것만 읽기, 교수는 모두 읽고 쓰기
+    match /lessons/{lessonId} {
+      allow read: if isProfessor()
+        || (isSignedIn() && resource.data.published == true);
+      allow write: if isProfessor();
+    }
+
+    // 연구노트: 교수만
+    match /researchNotes/{noteId} {
+      allow read, write: if isProfessor();
+    }
+
+    // 위에 적지 않은 모든 자료는 차단
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

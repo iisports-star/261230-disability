@@ -1,34 +1,17 @@
 import type { ReactNode, Ref } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useSession } from '../app/session'
-import type { Role } from '../data/types'
+import { Button } from './ui'
 
-const roles: { value: Role; label: string }[] = [
-  { value: 'professor', label: '교수로 보기' },
-  { value: 'student', label: '학생으로 보기' },
-]
-
-function DemoBar() {
-  const { role, switchRole } = useSession()
+function AccountBar() {
+  const { email, isProfessor, logout } = useSession()
   return (
-    <div className="bg-demo text-demo-ink">
+    <div className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 sm:px-6">
-        <p className="font-semibold">데모 모드: 실제 자료를 입력하지 마세요</p>
-        <div role="group" aria-label="보는 사람 바꾸기" className="flex gap-2">
-          {roles.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={role === value}
-              onClick={() => switchRole(value)}
-              className={`min-h-12 rounded-lg border-2 border-demo-ink px-4 font-semibold ${
-                role === value ? 'bg-demo-ink text-white' : 'hover:bg-white/60'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <p className="min-w-0">
+          <span className="font-semibold">{isProfessor ? '교수' : '학생'}</span> {email}
+        </p>
+        <Button onClick={logout}>로그아웃</Button>
       </div>
     </div>
   )
@@ -49,7 +32,7 @@ export function Layout({ children, mainRef }: { children: ReactNode; mainRef: Re
       >
         본문으로 바로 가기
       </a>
-      <DemoBar />
+      <AccountBar />
       <header className="bg-brand text-white [&_:focus-visible]:outline-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 sm:px-6">
           <Link to="/" className="py-2 text-xl font-bold">
